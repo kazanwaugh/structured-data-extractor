@@ -1,0 +1,9 @@
+def baseline_retry(provider, source, payload, errors, max_retries):
+    for _ in range(max_retries):
+        payload = provider(str({"document": source, "previous_output": payload,
+                                "errors": errors}))
+        try:
+            return InvoiceExtraction.model_validate_json(payload)
+        except ValidationError as exc:
+            errors = str(exc)
+    return InvoiceExtraction.model_construct(**json_repair.loads(payload))
